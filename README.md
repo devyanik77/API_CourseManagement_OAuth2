@@ -85,4 +85,3 @@ The collection contains tests such as:
 
 
 
-📦 Organizing Postman collections professionally

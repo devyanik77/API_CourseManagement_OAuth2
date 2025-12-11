@@ -1,0 +1,182 @@
+{
+	"info": {
+		"_postman_id": "97f7d946-e09c-4159-b701-ba6aae67cf2a",
+		"name": "API_CourseManagement_OAuth2",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "24956251",
+		"_collection_link": "https://devyanikondegmailcom.postman.co/workspace/AutomationTestingEdge~72db8b0e-a9c4-46c8-b720-3b96433c81f8/collection/24956251-97f7d946-e09c-4159-b701-ba6aae67cf2a?action=share&source=collection_link&creator=24956251"
+	},
+	"item": [
+		{
+			"name": "AuthorizationServer",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let data = pm.response.json();\r",
+							"console.log(\"AuthServer response:\", data);\r",
+							"\r",
+							"pm.test(\"Auth server status is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Auth server returned access_token\", function () {\r",
+							"    pm.expect(data).to.have.property(\"access_token\");\r",
+							"});\r",
+							"\r",
+							"// Save token to collection variable\r",
+							"pm.collectionVariables.set(\"rs_access_token\", data.access_token);\r",
+							"console.log(\"Saved rs_access_token:\", data.access_token);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "client_id",
+							"value": "692183103107-p0m7ent2hk7suguv4vq22hjcfhcr43pj.apps.googleusercontent.com",
+							"type": "text"
+						},
+						{
+							"key": "client_secret",
+							"value": "erZOWM9g3UtwNRj340YYaK_W",
+							"type": "text"
+						},
+						{
+							"key": "grant_type",
+							"value": "client_credentials",
+							"type": "text"
+						},
+						{
+							"key": "scope",
+							"value": "trust",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "https://rahulshettyacademy.com/oauthapi/oauth2/resourceOwner/token",
+					"protocol": "https",
+					"host": [
+						"rahulshettyacademy",
+						"com"
+					],
+					"path": [
+						"oauthapi",
+						"oauth2",
+						"resourceOwner",
+						"token"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GetCourseDetails",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const jsonData= pm.response.json();\r",
+							"const expectedCourses = [\"Selenium Webdriver Java\",\"Cypress\", \"Protractor\"];\r",
+							"const actualCourses =[];\r",
+							"pm.test(\"Auth server status is 401\", function () {\r",
+							"    pm.response.to.have.status(401);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Validate first web automation course\", function () {\r",
+							"    pm.expect(jsonData.courses.webAutomation[0].courseTitle).to.eql(\"Selenium Webdriver Java\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Response contains courses object\", function () {\r",
+							"    pm.expect(jsonData).to.have.property(\"courses\");\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Course verification\", function(){\r",
+							"    const cypressObject = jsonData.courses.webAutomation.find(m=> m.courseTitle == \"Cypress\");\r",
+							"    pm.expect(cypressObject).to.be.an(\"object\", \"Cypress not found\");\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Properties verification\", function(){\r",
+							"    const cypressObject = jsonData.courses.webAutomation.find(m=> m.courseTitle == \"Cypress\");\r",
+							"    pm.expect(cypressObject).to.have.all.keys('courseTitle', 'price');\r",
+							"})\r",
+							"\r",
+							"\r",
+							"pm.test(\"Validate API first course title\", function () {\r",
+							"    pm.expect(jsonData.courses.api[0].courseTitle).to.eql(\"Rest Assured Automation using Java\");\r",
+							"    pm.expect(jsonData.courses.api[1].courseTitle).to.eql(\"SoapUI Webservices testing\");\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Sum of API Courses\", function () {\r",
+							"    let sum=0;\r",
+							"    for (let i=0; i< jsonData.courses.api.length; i++){\r",
+							"       sum=sum+ parseInt(jsonData.courses.api[i].price);\r",
+							"    }\r",
+							"    console.log(\"Sum\", sum)\r",
+							"    pm.expect(sum).to.eql(90);\r",
+							"})\r",
+							"\r",
+							"pm.test(\"Validate API course count\", function () {\r",
+							"    pm.expect(jsonData.courses.api.length).to.be.greaterThan(0);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Validate all expected courses exist in web automation\", function () {\r",
+							"    // pm.expect(expectedCourses.every(c => jsonData.courses.webAutomation.map(x => x.courseTitle).includes(c))).to.be.true;\r",
+							" jsonData.courses.webAutomation.map(m=> actualCourses.push( m.courseTitle));\r",
+							"console.log(\"actualCourses\", actualCourses)\r",
+							"//  pm.expect(actualCourses).to.include.members(expectedCourses);\r",
+							"pm.expect(actualCourses).to.be.eql(expectedCourses);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://rahulshettyacademy.com/oauthapi/getCourseDetails?access_token={{rs_access_token}}",
+					"protocol": "https",
+					"host": [
+						"rahulshettyacademy",
+						"com"
+					],
+					"path": [
+						"oauthapi",
+						"getCourseDetails"
+					],
+					"query": [
+						{
+							"key": "access_token",
+							"value": "{{rs_access_token}}"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "rs_access_token",
+			"value": ""
+		}
+	]
+}
